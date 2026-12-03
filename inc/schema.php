@@ -37,6 +37,11 @@ function schema_sql(string $driver): array
             id $pk, code VARCHAR(30), cle VARCHAR(40) NULL, destinataire VARCHAR(190) NOT NULL, nom VARCHAR(190), sujet VARCHAR(255) NOT NULL,
             corps $txt NOT NULL, desinscription INT NOT NULL DEFAULT 0, statut VARCHAR(20) NOT NULL DEFAULT 'attente',
             tentatives INT NOT NULL DEFAULT 0, erreur VARCHAR(500), date_creation DATETIME, date_envoi DATETIME NULL)$eng",
+        // Carnet des anciens participants du cadavre classique (ou importés en CSV) à inviter au cadavre automatique
+        "CREATE TABLE IF NOT EXISTS invitations (
+            id $pk, mail VARCHAR(190) NOT NULL UNIQUE, nom VARCHAR(120), prenom VARCHAR(120), club VARCHAR(190),
+            source VARCHAR(120), token VARCHAR(64) NOT NULL UNIQUE, date_ajout DATETIME, date_envoi DATETIME NULL,
+            nb_envois INT NOT NULL DEFAULT 0, ne_plus_inviter INT NOT NULL DEFAULT 0)$eng",
         "CREATE TABLE IF NOT EXISTS journal_mails (
             id $pk, date_envoi DATETIME, destinataire VARCHAR(190), sujet VARCHAR(255), corps $txt,
             statut VARCHAR(20), erreur VARCHAR(500))$eng",
@@ -138,6 +143,37 @@ Pas encore le bon moment ? Ignore simplement ce mail, tu pourras revenir quand t
 {espace}
 
 Patrick"],
+        'invitation' => ['Invitation des anciens du cadavre classique', '{prenom}, découvre le cadavre exquis photo… en version automatique !',
+"Bonjour {prenom},
+
+Tu as participé au cadavre exquis photographique inter-clubs : merci encore !
+
+Je te propose de découvrir une autre version du jeu : le cadavre exquis automatique.
+Attention, il ne remplace pas le cadavre classique, qui continue comme d'habitude. C'est un jeu à part, qui fonctionne un peu différemment.
+
+CE QUI NE CHANGE PAS
+- Tu ne reçois qu'une seule photo, la dernière du cadavre, et tu as {delai} jours pour réaliser une photo qui s'en inspire (une forme, une couleur, un sujet, une idée…).
+- Tu déposes ta photo grâce à ton lien personnel, et deux photos du même club ne se suivent pas.
+
+CE QUI CHANGE
+- Pas d'édition ni de date : le jeu tourne toute l'année. Tu t'inscris quand tu veux et tu peux rejouer autant de fois que tu le souhaites.
+- Des cadavres courts de {total} photos. Le nombre de cadavres en cours s'adapte tout seul au nombre d'inscrits : plus on est nombreux, plus il y en a.
+- La photo de départ est tirée au sort parmi les photos des autres cadavres : ta photo pourra à son tour lancer un nouveau cadavre.
+- Pas besoin d'attendre la fin : dès que ta photo est déposée, tu découvres tout ton cadavre depuis le début, puis tu reçois un mail à chaque nouvelle photo, jusqu'à la {total}e.
+- Il n'y a pas de projection : les cadavres se découvrent en ligne, au fil de l'eau.
+- Pas le temps au moment où ton tour arrive ? Tu peux laisser ta place au suivant et demander à être recontacté(e) plus tard.
+
+IMPORTANT : les inscriptions sont séparées. Être inscrit(e) au cadavre classique ne t'inscrit pas au cadavre automatique, et inversement.
+
+Pour t'inscrire (ton nom, ton mail et ton club sont déjà remplis, il ne reste qu'à valider) :
+{lien}
+
+Si ça te plaît, fais passer le lien aux photographes de ton entourage : {site}
+
+À bientôt,
+Patrick
+
+(Tu reçois ce mail parce que tu as participé au cadavre exquis classique. Pour ne plus recevoir d'invitation : {stop})"],
         'espace' => ['Lien de l\'espace personnel', 'Ton lien personnel – Cadavre exquis automatique',
 "Bonjour {prenom},
 

@@ -4,7 +4,18 @@ require __DIR__ . '/inc/bootstrap.php';
 $res = null;
 $err = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$invit = invitation_par_token(get('i'));        // lien d'invitation : formulaire pré-rempli
+$stop_inv = invitation_par_token(get('stop'));  // lien « ne plus être invité »
+$stop_fait = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'stop_invitation') {
+    check_csrf();
+    if ($stop_inv) {
+        q('UPDATE invitations SET ne_plus_inviter = 1 WHERE id = ?', [$stop_inv['id']]);
+        q("DELETE FROM file_envoi WHERE statut = 'attente' AND code = 'invitation' AND destinataire = ?", [$stop_inv['mail']]);
+        $stop_fait = true;
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     if (post('site_web') !== '') { // pot de miel anti-robots
         $res = ['etat' => 'nouveau', 'participant' => ['prenom' => ''], 'maillon' => null];
@@ -21,6 +32,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $st = stats_publiques();
 $clubs = clubs_connus();
+if ($invit && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $club = club_inscription((string) $invit['club']);
+    $_POST = ['prenom' => $invit['prenom'], 'nom' => $invit['nom'], 'mail' => $invit['mail'], 'club' => ''];
+    if (in_array($club, $clubs, true)) $_POST['club'] = $club;
+    elseif (est_independant($club)) $_POST['club'] = 'Indépendant';
+    else { $_POST['club'] = '__autre'; $_POST['club_autre'] = $club; }
+}
 ?>
 <?php
 // Encadré de partage (inscription et confirmation)
@@ -64,7 +82,18 @@ function bloc_partage(): string
   <div><b><?= $st['photographes'] ?></b><span>photographes</span></div>
 </div>
 
-<?php if ($res): $p = $res['participant']; ?>
+<?php if ($stop_inv): ?>
+  <?php if ($stop_fait || $stop_inv['ne_plus_inviter']): ?>
+    <p class="alerte ok">C'est noté : tu ne recevras plus d'invitation au cadavre exquis automatique.
+      Tu peux toujours t'inscrire quand tu veux depuis <a href="<?= h(url()) ?>">cette page</a>.</p>
+  <?php else: ?>
+    <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="stop_invitation">
+      <p>Tu ne veux plus recevoir d'invitation au cadavre exquis automatique à l'adresse <strong><?= h($stop_inv['mail']) ?></strong> ?</p>
+      <button class="btn">Ne plus m'inviter</button>
+    </form>
+  <?php endif ?>
+
+<?php elseif ($res): $p = $res['participant']; ?>
   <?php if ($res['etat'] === 'deja'): ?>
     <p class="alerte ok">Tu es déjà inscrit(e) avec cette adresse<?= q1("SELECT id FROM maillons WHERE participant_id = ? AND statut = 'en_cours'", [$p['id'] ?? 0]) ? ' et une photo t\'attend' : '' ?>.
       Nous venons de te renvoyer par mail le lien de ton espace personnel.</p>
@@ -85,6 +114,10 @@ function bloc_partage(): string
     <p>Tout est automatique : plus il y a d'inscrits, plus il y a de cadavres en cours. Tu pourras rejouer autant que tu veux.</p>
   </div>
 
+  <?php if ($invit && !$err): ?>
+    <p class="alerte info">Bonjour <?= h($invit['prenom']) ?> ! Tes coordonnées du cadavre exquis classique sont déjà remplies : vérifie-les, puis valide.<br>
+      <span class="petit">Rappel : c'est une inscription à part, le cadavre classique continue comme d'habitude.</span></p>
+  <?php endif ?>
   <?php if ($err): ?><p class="alerte ko"><?= h($err) ?></p><?php endif ?>
   <form method="post" class="form">
     <?= csrf_field() ?>

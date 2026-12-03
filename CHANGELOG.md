@@ -2,6 +2,15 @@
 
 La version en ligne s'affiche en haut à droite de l'admin et sur https://cadavreexquisauto.schwaller.art/version.php
 
+## 1.5.0 – 03/12/2026
+- Admin > **Invitations** : invite les anciens participants du cadavre classique au cadavre automatique.
+  Les adresses sont lues directement dans la base du classique (réglage `classique_db`, lecture seule) ou importées en CSV ;
+  les personnes qui ont demandé à ne plus être invitées dans le classique sont exclues, celles déjà inscrites à l'automatique aussi
+- Nouveau modèle de mail « Invitation des anciens du cadavre classique » qui détaille ce qui change et ce qui ne change pas
+  par rapport au classique (inscription séparée, jeu continu, cadavres de 15 photos, résultat dès son dépôt, pas de projection…)
+- Le lien de l'invitation ouvre l'inscription pré-remplie (nom, prénom, mail, club) ; lien « ne plus être invité » avec confirmation
+- Envoi par la file d'envoi (tâche cron), suivi par personne : pas encore invité / invité le… / inscrit / ne plus inviter
+
 ## 1.4.0 – 18/11/2026
 - Nouveau code couleur bleu turquoise (site, admin, pages résultat, mails, QR code) et logo recoloré,
   pour ne plus confondre avec le cadavre exquis classique (violet)

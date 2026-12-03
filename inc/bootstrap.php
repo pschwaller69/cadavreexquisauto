@@ -180,4 +180,5 @@ require_once __DIR__ . '/version.php';
 require_once __DIR__ . '/mailer.php';
 require_once __DIR__ . '/schema.php';
 require_once __DIR__ . '/logic.php';
+require_once __DIR__ . '/invitations.php';
 maj_schema_si_besoin();

@@ -47,6 +47,15 @@ return [
     'upload_max_mo'      => 30,
     'reduite_px'         => 2000, // plus grand côté de la version réduite (envoyée au suivant / affichée)
 
+    // Invitations des anciens du cadavre classique (Admin > Invitations) : lecture seule de sa base.
+    // Recopier le bloc 'db' du config.php du cadavre classique. Laisser 'name' vide pour n'utiliser que l'import CSV.
+    'classique_db' => [
+        'host' => 'localhost',
+        'name' => '',            // ex. xxxx_cadavre
+        'user' => '',
+        'pass' => '',
+    ],
+
     // Clé pour lancer cron.php par URL si pas de cron en ligne de commande
     'cron_key'           => 'changer-cette-cle-' . 'aleatoire',
 

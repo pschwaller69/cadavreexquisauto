@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('mails.php' . ($code ? '#' . $code : ''));
 }
 
-$mods = q("SELECT * FROM modeles_mail ORDER BY CASE code WHEN 'bienvenue' THEN 1 WHEN 'a_toi' THEN 2 WHEN 'relance' THEN 3 WHEN 'merci' THEN 4 WHEN 'nouvelle_photo' THEN 5 WHEN 'termine' THEN 6 WHEN 'rappel' THEN 7 ELSE 8 END")->fetchAll();
+$mods = q("SELECT * FROM modeles_mail ORDER BY CASE code WHEN 'bienvenue' THEN 1 WHEN 'a_toi' THEN 2 WHEN 'relance' THEN 3 WHEN 'merci' THEN 4 WHEN 'nouvelle_photo' THEN 5 WHEN 'termine' THEN 6 WHEN 'rappel' THEN 7 WHEN 'invitation' THEN 9 ELSE 8 END")->fetchAll();
 $journal = q('SELECT * FROM journal_mails ORDER BY id DESC LIMIT 150')->fetchAll();
 $file = q("SELECT * FROM file_envoi WHERE statut IN ('attente','erreur') ORDER BY statut DESC, id LIMIT 100")->fetchAll();
 $nb_file = file_en_attente();
@@ -45,7 +45,7 @@ entete('Mails', 'mails');
 <h1>Mails automatiques</h1>
 <?php if (cfg('mail.mode') !== 'smtp'): ?><p class="alerte info">Mode « log » : aucun mail n'est réellement envoyé (voir config.php).</p><?php endif ?>
 <p class="petit">Variables : {prenom} {nom} {club} {mail} {numero} (n° du cadavre) {position} (n° de la photo) {total} {nb_photos} {lien} (dépôt) {resultat} (le cadavre)
-  {espace} (espace personnel) {rejouer} (rejouer en un clic) {date_limite} {delai} {site} — nouvelle photo : {auteur} — bienvenue : {rang} {phrase_rang}.
+  {espace} (espace personnel) {rejouer} (rejouer en un clic) {date_limite} {delai} {site} — nouvelle photo : {auteur} — bienvenue : {rang} {phrase_rang} — invitation : {lien} (inscription pré-remplie) {stop} (ne plus être invité).
   Les liens sont rendus cliquables automatiquement. Expéditeur : <?= h(cfg('mail.from')) ?>.</p>
 
 <h2 style="margin-top:0">File d'envoi (mails groupés)</h2>

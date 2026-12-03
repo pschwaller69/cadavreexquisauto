@@ -39,10 +39,19 @@ administration installable sur le téléphone. Les deux applis sont indépendant
 | Cadavre terminé | à tous les participants du cadavre, à la 15e photo (file d'envoi) |
 | Rappel après une pause | à la date choisie par celui qui a laissé sa place (« recontacte-moi dans… ») |
 | Lien de l'espace | si quelqu'un se réinscrit avec la même adresse alors qu'il joue déjà |
+| Invitation | anciens du cadavre classique, depuis Admin > Invitations (file d'envoi) |
 
 Les mails « nouvelle photo » et « terminé » partent par la tâche cron, 3 par passage (toutes les 5 min).
 Si une 2e photo arrive avant le départ du mail, le mail en attente est remplacé (un seul mail, à jour).
 Gmail limite à environ 500 mails par jour : largement suffisant pour plusieurs dizaines de cadavres en parallèle.
+
+## Inviter les anciens du cadavre classique (Admin > Invitations)
+- Les adresses sont lues dans la base du cadavre classique (bloc `classique_db` de config.php, lecture seule,
+  mêmes valeurs que le bloc `db` du config.php du classique) à chaque ouverture de la page, et/ou importées en CSV.
+- Exclus : les personnes qui ont demandé à ne plus être invitées (dans le classique ou ici) et celles déjà inscrites à l'automatique.
+- Le mail (modèle « Invitation des anciens du cadavre classique », modifiable dans Mails) explique ce qui change et ce qui ne change pas,
+  et précise que les inscriptions sont séparées. Il contient un lien d'inscription pré-remplie et un lien « ne plus être invité ».
+- Envoi par la file d'envoi (tâche cron) ; la page montre qui est à inviter, invité, inscrit ou à ne plus inviter.
 
 ## Installation sur o2switch
 
