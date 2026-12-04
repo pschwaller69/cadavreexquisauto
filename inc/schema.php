@@ -13,7 +13,7 @@ function schema_sql(string $driver): array
         "CREATE TABLE IF NOT EXISTS participants (
             id $pk, nom VARCHAR(120) NOT NULL, prenom VARCHAR(120) NOT NULL, mail VARCHAR(190) NOT NULL UNIQUE,
             club VARCHAR(190), token VARCHAR(64) NOT NULL UNIQUE, notif INT NOT NULL DEFAULT 1,
-            date_inscription DATETIME, en_attente_depuis DATETIME NULL, rappel_le DATETIME NULL, remarque VARCHAR(255))$eng",
+            date_inscription DATETIME, en_attente_depuis DATETIME NULL, rappel_le DATETIME NULL, absences INT NOT NULL DEFAULT 0, remarque VARCHAR(255))$eng",
         // Cadavre : statut 'active' (un participant joue) | 'attente' (attend un participant) | 'terminee'
         "CREATE TABLE IF NOT EXISTS chaines (
             id $pk, numero INT NOT NULL, statut VARCHAR(20) NOT NULL DEFAULT 'attente',
@@ -190,6 +190,7 @@ function assurer_schema(): void
     foreach (schema_sql(cfg('db.driver')) as $sql) db()->exec($sql);
     // Colonnes ajoutées après la première version
     ajouter_colonne('participants', 'rappel_le', 'DATETIME NULL');
+    ajouter_colonne('participants', 'absences', 'INT NOT NULL DEFAULT 0'); // 1.6.0 : absences de suite
     // 1.3.1 : clubs saisis à la main rattachés aux clubs connus (« Clavi » → « CLAVI (Villeurbanne) »)
     if (function_exists('club_inscription')) {
         foreach (q("SELECT DISTINCT club FROM participants WHERE club IS NOT NULL AND club <> ''")->fetchAll(PDO::FETCH_COLUMN) as $c) {

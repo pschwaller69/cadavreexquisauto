@@ -50,6 +50,7 @@ $prec = $m ? photo_precedente($m) : null;
 
 <?php elseif ($m['statut'] === 'passe'): ?>
   <p>Bonjour <?= h($p['prenom']) ?>, ce lien n'est plus actif : le cadavre n°<?= (int) $ch['numero'] ?> a continué avec un autre participant.</p>
+  <?php if ($p['en_attente_depuis']): ?><p>Tu es de nouveau dans la file d'attente : tu recevras un nouveau lien quand un cadavre se libérera.</p><?php endif ?>
   <p><a class="btn" href="moi.php?u=<?= h($p['token']) ?>">Mon espace / rejouer</a></p>
 
 <?php elseif ($m['statut'] === 'rendu'): ?>

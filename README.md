@@ -24,6 +24,8 @@ administration installable sur le téléphone. Les deux applis sont indépendant
 - **Rejouer** : case « Je veux rejouer » au dépôt, ou bouton dans l'espace personnel (`moi.php`).
   L'espace personnel montre ses cadavres, sa place dans la file et permet de couper les mails « nouvelle photo ».
 - **Retards** : relance à J+10, passage automatique au suivant 2 jours après la date limite (`auto_passer_jours`).
+  Celui qui n'a pas répondu est remis en fin de file d'attente ; à la 3e absence de suite (`absences_max`) il sort de la file
+  (il peut revenir avec « Rejouer »). Le compteur repart à zéro dès qu'il dépose une photo ou rejoue.
   Le participant peut aussi laisser sa place s'il n'a pas le temps et choisir quand être recontacté (1 mois à 1 an) :
   il reçoit alors un mail pour rejouer en un clic. Ou se désister définitivement.
 
@@ -91,6 +93,7 @@ Elle envoie les relances, passe les retardataires, place les inscrits en attente
 | `photos_par_cadavre` | 15 | photos par cadavre (hors photo de départ) |
 | `delai_jours` / `relance_jours` | 14 / 10 | délai pour rendre sa photo, relance |
 | `auto_passer_jours` | 2 | passage automatique N jours après la limite (0 = jamais) |
+| `absences_max` | 3 | absent remis en file, sauf à la N-ième absence de suite (sorti de la file) |
 | `attente_par_cadavre` | 1 | nouveau cadavre dès qu'il y a plus de N inscrits en attente par cadavre en cours |
 | `attente_max_jours` | 7 | nouveau cadavre si quelqu'un attend depuis plus de N jours |
 | `cadavres_max` | 40 | nombre maximum de cadavres en cours |

@@ -406,7 +406,7 @@ function inscrire(string $nom, string $prenom, string $mail, string $club): arra
             return ['etat' => 'deja', 'participant' => $p];
         }
         update('participants', (int) $p['id'], ['nom' => nom_propre($nom), 'prenom' => prenom_propre($prenom),
-            'club' => club_inscription($club), 'en_attente_depuis' => now(), 'rappel_le' => null]);
+            'club' => club_inscription($club), 'en_attente_depuis' => now(), 'rappel_le' => null, 'absences' => 0]);
         $etat = 'retour';
     } else {
         $id = insert('participants', [
@@ -461,6 +461,7 @@ function deposer_photo(array $m, array $file, bool $rejouer = false): void
     $fini = $nb >= total_photos() || $ch['statut'] === 'terminee'; // terminé à la main entre-temps
     update('chaines', (int) $ch['id'], $fini ? ['statut' => 'terminee', 'date_fin' => $ch['date_fin'] ?: now(), 'attente_depuis' => null]
                                              : ['statut' => 'attente', 'attente_depuis' => now()]);
+    reset_absences((int) $p['id']);
     if ($rejouer) q('UPDATE participants SET en_attente_depuis = ? WHERE id = ?', [now(), $p['id']]);
 
     envoyer_modele('merci', $p['mail'], vars_mail($p, $m), $p['prenom'] . ' ' . $p['nom']);
@@ -493,6 +494,34 @@ function passer_maillon(array $m, string $raison = ''): void
     placer_attente();
 }
 
+/**
+ * Passage automatique (pas de réponse après la date limite) : le participant est remis en fin de file d'attente,
+ * sauf à la `absences_max`-ième absence de suite où il sort de la file (il peut revenir avec « Rejouer »).
+ * Le compteur repart à 0 dès qu'il dépose une photo, rejoue, se réinscrit ou laisse sa place.
+ * Retourne true s'il a été remis en file.
+ */
+function passer_absent(array $m, int $jours): bool
+{
+    $p = participant((int) $m['participant_id']);
+    $abs = (int) ($p['absences'] ?? 0) + 1;
+    $max = max(1, (int) cfg('absences_max', 3));
+    $ailleurs = (int) qv("SELECT COUNT(*) FROM maillons WHERE participant_id = ? AND statut = 'en_cours' AND id <> ?", [$p['id'], $m['id']]);
+    $remettre = $abs < $max && !$ailleurs && !$p['en_attente_depuis'];
+    q('UPDATE participants SET absences = ?' . ($remettre ? ', en_attente_depuis = ?' : '') . ' WHERE id = ?',
+        $remettre ? [$abs, now(), $p['id']] : [$abs, $p['id']]);
+    $note = "Passé automatiquement ($jours j après la date limite)";
+    if ($remettre) $note .= " – remis en file ($abs/$max)";
+    elseif ($abs >= $max) $note .= " – sorti de la file ($abs absences de suite)";
+    passer_maillon($m, $note);
+    return $remettre;
+}
+
+/** Remet à zéro le compteur d'absences (le participant a donné signe de vie). */
+function reset_absences(int $participant_id): void
+{
+    q('UPDATE participants SET absences = 0 WHERE id = ?', [$participant_id]);
+}
+
 /** Reports possibles (« recontacte-moi dans… ») : mois => libellé */
 function delais_report(): array { return [1 => '1 mois', 2 => '2 mois', 3 => '3 mois', 6 => '6 mois', 12 => '1 an']; }
 
@@ -502,7 +531,7 @@ function reporter_maillon(array $m, int $mois): string
     if (!isset(delais_report()[$mois])) $mois = 1;
     $quand = date('Y-m-d 10:00:00', strtotime("+$mois months"));
     passer_maillon($m, 'Pas le temps : rappel dans ' . delais_report()[$mois]);
-    q('UPDATE participants SET rappel_le = ?, en_attente_depuis = NULL WHERE id = ?', [$quand, $m['participant_id']]);
+    q('UPDATE participants SET rappel_le = ?, en_attente_depuis = NULL, absences = 0 WHERE id = ?', [$quand, $m['participant_id']]);
     return $quand;
 }
 
@@ -510,7 +539,7 @@ function reporter_maillon(array $m, int $mois): string
 function rejouer(array $p): void
 {
     if (qv("SELECT COUNT(*) FROM maillons WHERE participant_id = ? AND statut = 'en_cours'", [$p['id']]) || $p['en_attente_depuis']) return;
-    q('UPDATE participants SET en_attente_depuis = ?, rappel_le = NULL WHERE id = ?', [now(), $p['id']]);
+    q('UPDATE participants SET en_attente_depuis = ?, rappel_le = NULL, absences = 0 WHERE id = ?', [now(), $p['id']]);
     placer_attente();
     $p = participant((int) $p['id']);
     if (!q1("SELECT id FROM maillons WHERE participant_id = ? AND statut = 'en_cours'", [$p['id']])) envoyer_bienvenue($p);

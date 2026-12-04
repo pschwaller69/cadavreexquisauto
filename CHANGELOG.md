@@ -2,6 +2,13 @@
 
 La version en ligne s'affiche en haut à droite de l'admin et sur https://cadavreexquisauto.schwaller.art/version.php
 
+## 1.6.0 – 04/12/2026
+- Absences : un participant passé automatiquement (pas de photo 2 jours après la date limite) est **remis en fin de file d'attente**.
+  À la 3e absence de suite (réglage `absences_max`), il sort de la file ; il peut revenir avec « Rejouer » ou en se réinscrivant
+- Le compteur repart à zéro dès qu'il dépose une photo, rejoue, se réinscrit, laisse sa place (« pas le temps ») ou est remis en file par l'admin
+- Admin > Participants : nombre d'absences de suite sur la fiche ; note du cadavre « remis en file (1/3) » ou « sorti de la file »
+- Page de dépôt d'un ancien lien : indique qu'il est de nouveau dans la file d'attente
+
 ## 1.5.0 – 03/12/2026
 - Admin > **Invitations** : invite les anciens participants du cadavre classique au cadavre automatique.
   Les adresses sont lues directement dans la base du classique (réglage `classique_db`, lecture seule) ou importées en CSV ;

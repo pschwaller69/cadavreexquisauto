@@ -28,8 +28,8 @@ foreach (q("SELECT * FROM maillons WHERE statut = 'en_cours' ORDER BY date_limit
 
     // 1. Passage automatique au suivant
     if ($auto > 0 && plus_jours($m['date_limite'], $auto) < $n) {
-        passer_maillon($m, "Passé automatiquement ($auto j après la date limite)");
-        $log[] = "Passé automatiquement : $qui";
+        $remis = passer_absent($m, $auto);
+        $log[] = "Passé automatiquement : $qui" . ($remis ? ' – remis en file' : ' – sorti de la file');
         continue;
     }
     // 2. Relance à J+N

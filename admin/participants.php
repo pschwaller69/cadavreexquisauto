@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'file':
                 if (post('mettre')) {
                     if (qv("SELECT COUNT(*) FROM maillons WHERE participant_id = ? AND statut = 'en_cours'", [$p['id']])) throw new RuntimeException('Il a déjà une photo en cours.');
-                    update('participants', (int) $p['id'], ['en_attente_depuis' => now()]);
+                    update('participants', (int) $p['id'], ['en_attente_depuis' => now(), 'absences' => 0]);
                     placer_attente();
                     flash('Mis(e) en file d\'attente.');
                 } else {
@@ -75,7 +75,7 @@ entete('Participants', 'participants');
     <label class="case"><input type="checkbox" name="notif" value="1" <?= $fiche['notif'] ? 'checked' : '' ?>> Reçoit les mails « nouvelle photo »</label>
     <div class="actions"><button class="btn">Enregistrer</button>
       <a class="btn sec" href="<?= h(url('moi.php?u=' . $fiche['token'])) ?>" target="_blank">Son espace ↗</a></div>
-    <p class="petit">Inscrit le <?= fdate($fiche['date_inscription'], true) ?><?= $fiche['en_attente_depuis'] ? ' · en file d\'attente depuis le ' . fdate($fiche['en_attente_depuis'], true) . ' (rang ' . rang_attente($fiche) . ')' : '' ?><?= $fiche['rappel_le'] ? ' · à recontacter le ' . fdate($fiche['rappel_le']) : '' ?></p>
+    <p class="petit">Inscrit le <?= fdate($fiche['date_inscription'], true) ?><?= $fiche['en_attente_depuis'] ? ' · en file d\'attente depuis le ' . fdate($fiche['en_attente_depuis'], true) . ' (rang ' . rang_attente($fiche) . ')' : '' ?><?= $fiche['rappel_le'] ? ' · à recontacter le ' . fdate($fiche['rappel_le']) : '' ?><?= (int) ($fiche['absences'] ?? 0) ? ' · ' . (int) $fiche['absences'] . ' absence(s) de suite sur ' . (int) cfg('absences_max', 3) . ' (sorti de la file à la dernière)' : '' ?></p>
   </form>
   <div class="panneau">
     <h2 style="margin-top:0">Cadavres</h2>

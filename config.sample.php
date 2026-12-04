@@ -36,6 +36,7 @@ return [
     'delai_jours'        => 14, // délai pour rendre sa photo
     'relance_jours'      => 10, // relance automatique
     'auto_passer_jours'  => 2,  // passe automatiquement au suivant N jours après la date limite (0 = jamais, l'admin décide)
+    'absences_max'       => 3,  // passé automatiquement : remis en fin de file, sauf à la N-ième absence de suite (sorti de la file)
 
     // Nombre de cadavres en cours : il s'adapte tout seul au nombre d'inscrits
     'attente_par_cadavre' => 1,  // un nouveau cadavre s'ouvre dès qu'il y a plus de N inscrits en attente par cadavre en cours
