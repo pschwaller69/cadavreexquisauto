@@ -54,6 +54,7 @@ Gmail limite à environ 500 mails par jour : largement suffisant pour plusieurs 
 - Le mail (modèle « Invitation des anciens du cadavre classique », modifiable dans Mails) explique ce qui change et ce qui ne change pas,
   et précise que les inscriptions sont séparées. Il contient un lien d'inscription pré-remplie et un lien « ne plus être invité ».
 - Envoi par la file d'envoi (tâche cron) ; la page montre qui est à inviter, invité, inscrit ou à ne plus inviter.
+- Champ « Inviter une personne » : une adresse (avec prénom / nom / club facultatifs), même hors du cadavre classique ; elle est ajoutée à la liste (origine « Ajout manuel »).
 
 ## Installation sur o2switch
 
