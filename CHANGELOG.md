@@ -2,6 +2,10 @@
 
 La version en ligne s'affiche en haut à droite de l'admin et sur https://cadavreexquisauto.schwaller.art/version.php
 
+## 1.7.0 – 04/12/2026
+- Admin > Invitations : champ **« Inviter une personne »** (mail, prénom / nom / club facultatifs) pour inviter une seule adresse,
+  même hors du cadavre classique ; elle est ajoutée à la liste (origine « Ajout manuel ») et l'invitation passe par la file d'envoi
+
 ## 1.6.0 – 04/12/2026
 - Absences : un participant passé automatiquement (pas de photo 2 jours après la date limite) est **remis en fin de file d'attente**.
   À la 3e absence de suite (réglage `absences_max`), il sort de la file ; il peut revenir avec « Rejouer » ou en se réinscrivant

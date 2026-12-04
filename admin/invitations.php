@@ -18,6 +18,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 flash("$ok invitation(s) mise(s) en file d'envoi : la tâche cron les envoie au fil de l'eau, fin estimée " . fin_estimee_file() . '. Suivi dans Mails.');
                 break;
+            case 'inviter_un':
+                $mail = mb_strtolower(post('mail'));
+                if (!filter_var($mail, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Adresse mail invalide.');
+                if (qv('SELECT COUNT(*) FROM participants WHERE mail = ?', [$mail])) throw new RuntimeException("$mail est déjà inscrit(e) à l'automatique.");
+                carnet_ajouter($mail, post('nom'), post('prenom'), post('club'), 'Ajout manuel');
+                $i = q1('SELECT * FROM invitations WHERE mail = ?', [$mail]);
+                if ($i['ne_plus_inviter']) throw new RuntimeException("$mail a demandé à ne plus être invité(e) (bouton « Réinviter » dans la liste pour lever le blocage).");
+                if (!inviter($i)) throw new RuntimeException('Modèle de mail « invitation » introuvable.');
+                flash("Invitation pour $mail mise en file d'envoi, départ estimé " . fin_estimee_file() . '.');
+                break;
             case 'stop':
                 q('UPDATE invitations SET ne_plus_inviter = 1 WHERE id = ?', [(int) post('id')]);
                 q("DELETE FROM file_envoi WHERE statut = 'attente' AND code = 'invitation' AND destinataire = (SELECT mail FROM invitations WHERE id = ?)", [(int) post('id')]);
@@ -87,6 +97,16 @@ entete('Invitations', 'invitations');
     <pre style="white-space:pre-wrap;font:inherit;color:#cfcfdb;margin:0"><?= h(remplir($mod['corps'] ?? '', vars_invitation($exemple))) ?></pre>
     <p><a href="mails.php#invitation">Modifier ce modèle</a></p>
   </div>
+  <div>
+  <form method="post" class="form panneau" style="margin-bottom:1rem" onsubmit="this.querySelector('button').disabled=true"><?= csrf_field() ?><input type="hidden" name="action" value="inviter_un">
+    <h2 style="margin:0">Inviter une personne</h2>
+    <input type="email" name="mail" placeholder="Adresse mail" required>
+    <div class="deux-col" style="gap:.5rem"><input name="prenom" placeholder="Prénom (facultatif)"><input name="nom" placeholder="Nom (facultatif)"></div>
+    <input name="club" placeholder="Club (facultatif)">
+    <button class="btn">✉ Inviter</button>
+    <p class="petit" style="margin:0">Le mail contient le lien d'inscription pré-rempli avec ces informations.
+      Si l'adresse est déjà dans la liste, ses nom, prénom et club sont conservés.</p>
+  </form>
   <form method="post" enctype="multipart/form-data" class="form panneau"><?= csrf_field() ?><input type="hidden" name="action" value="import">
     <h2 style="margin:0">Ajouter des adresses (CSV)</h2>
     <p class="petit" style="margin:0">En-tête Nom ; Prenom ; Mail ; Club (par ex. l'export de l'ancien logiciel ou d'une édition du classique).
@@ -96,6 +116,7 @@ entete('Invitations', 'invitations');
     <p class="petit" style="margin:0">Chaque invitation contient un lien d'inscription pré-rempli et un lien « ne plus être invité ».
       Les personnes déjà inscrites à l'automatique (même adresse) ne sont jamais invitées.</p>
   </form>
+  </div>
 </div>
 
 <h2>Destinataires (<?= count($liste) ?>)</h2>
